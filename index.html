@@ -9,21 +9,96 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg-main: #0d0d0f;
-      --bg-panel: #16161a;
-      --bg-card: #202026;
-      --accent: #1db954;
-      --accent-hover: #1ed760;
-      --text-main: #ffffff;
-      --text-muted: #9ca3af;
-      --border: #2b2b33;
+      --bg-main: #06040b;
+      --bg-panel: rgba(22, 14, 38, 0.68);
+      --bg-card: rgba(36, 24, 62, 0.76);
+      --accent: #9d4edd;
+      --accent-hover: #c77dff;
+      --accent-glow: rgba(168, 85, 247, 0.45);
+      --text-main: #f7f4ff;
+      --text-muted: #bfb2dc;
+      --border: rgba(192, 132, 252, 0.24);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+    body {
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(168, 85, 247, 0.26), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(126, 34, 206, 0.30), transparent 44%),
+        linear-gradient(155deg, #050309 0%, #0e071a 55%, #06040b 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Hareketli Arka Plan Işık Haleleri */
+    .ambient-lights {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .light-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.55;
+      will-change: transform, opacity;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      top: -110px;
+      left: 8%;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.65) 0%, rgba(126, 34, 206, 0.1) 70%);
+      animation: orbFloat1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      bottom: -140px;
+      right: 6%;
+      background: radial-gradient(circle, rgba(147, 51, 234, 0.6) 0%, rgba(76, 29, 149, 0.08) 72%);
+      animation: orbFloat2 20s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      top: 42%;
+      left: 46%;
+      background: radial-gradient(circle, rgba(217, 70, 239, 0.34) 0%, rgba(126, 34, 206, 0) 75%);
+      animation: orbPulse 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbFloat1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 65px) scale(1.14); }
+    }
+
+    @keyframes orbFloat2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-100px, -70px) scale(1.18); }
+    }
+
+    @keyframes orbPulse {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.32; }
+      100% { transform: translate(-42%, -56%) scale(1.22); opacity: 0.62; }
+    }
 
     /* 3 Sütunlu Ana Yerleşim */
     .app-grid {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-columns: 290px 1fr 340px;
       gap: 14px;
@@ -33,7 +108,13 @@
 
     .panel {
       background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
+      box-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.52),
+        0 0 24px rgba(157, 78, 221, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 14px;
       display: flex;
@@ -42,20 +123,37 @@
     }
 
     button {
-      background: var(--accent);
-      color: #000;
-      border: none;
+      background: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+      color: #ffffff;
+      border: 1px solid rgba(233, 213, 255, 0.25);
       padding: 8px 12px;
       border-radius: 8px;
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.16s;
+      box-shadow: 0 0 16px var(--accent-glow);
     }
-    button:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    button.sec { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
-    button.sec:hover { background: #2c2c35; }
-    button.active-btn { background: var(--accent); color: #000; }
+    button:hover {
+      background: linear-gradient(135deg, #c084fc 0%, #9333ea 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(192, 132, 252, 0.65);
+    }
+    button.sec {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    button.sec:hover {
+      background: rgba(66, 42, 112, 0.88);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.28);
+    }
+    button.active-btn {
+      background: linear-gradient(135deg, #c084fc 0%, #7e22ce 100%);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(192, 132, 252, 0.6);
+    }
 
     input[type="text"] {
       background: var(--bg-card);
@@ -65,8 +163,13 @@
       border-radius: 8px;
       font-size: 13px;
       outline: none;
+      transition: 0.15s;
     }
-    input[type="text"]:focus { border-color: var(--accent); }
+    input[type="text"]::placeholder { color: #9a8bc0; }
+    input[type="text"]:focus {
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 14px rgba(199, 125, 255, 0.35);
+    }
 
     /* SOL SÜTUN: PLAYLIST & KUYRUK */
     .panel-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -83,8 +186,13 @@
       gap: 6px;
       font-size: 12px;
       border: 1px solid transparent;
+      transition: 0.15s;
     }
-    .queue-item:hover { border-color: var(--border); }
+    .queue-item:hover {
+      border-color: var(--border);
+      background: rgba(54, 36, 92, 0.88);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+    }
     .queue-item-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* ORTA SÜTUN: AKTİF ŞARKI, VİDEO/KAPAK, DİKEY SES ÇUBUĞU, KONTROLLER */
@@ -98,7 +206,8 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--accent-hover);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.18);
     }
 
     .stage-row {
@@ -112,13 +221,14 @@
     .video-box {
       position: relative;
       flex: 1;
-      background: #000;
+      background: #050309;
       border-radius: 12px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid var(--border);
+      box-shadow: 0 0 24px rgba(147, 51, 234, 0.22);
     }
     .video-box iframe { width: 100%; height: 100%; position: relative; z-index: 1; }
 
@@ -130,13 +240,13 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, #1f1f27 0%, #09090b 100%);
+      background: radial-gradient(circle, rgba(126, 34, 206, 0.45) 0%, rgba(8, 5, 15, 0.96) 100%);
     }
     .cover-art-overlay img {
       max-width: 82%;
       max-height: 82%;
       border-radius: 14px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.85);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 32px rgba(192, 132, 252, 0.42);
       object-fit: cover;
       border: 2px solid var(--border);
     }
@@ -164,7 +274,7 @@
       -webkit-appearance: none;
       width: 150px;
       height: 6px;
-      background: #333;
+      background: rgba(192, 132, 252, 0.25);
       border-radius: 5px;
       transform: rotate(-90deg);
       cursor: pointer;
@@ -174,7 +284,8 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: var(--accent);
+      background: #e9d5ff;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.9);
     }
 
     /* İlerleme Çubuğu */
@@ -193,7 +304,8 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: var(--accent);
+      background: #e9d5ff;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.9);
     }
 
     /* Alt Kontrol Butonları */
@@ -216,7 +328,8 @@
     }
     .room-code-display {
       background: var(--bg-card);
-      border: 1px dashed var(--accent);
+      border: 1px dashed rgba(216, 180, 254, 0.65);
+      box-shadow: inset 0 0 14px rgba(168, 85, 247, 0.14);
       padding: 7px 10px;
       border-radius: 8px;
       display: flex;
@@ -228,7 +341,7 @@
 
     .chat-box {
       flex: 1;
-      background: #111114;
+      background: rgba(9, 5, 18, 0.75);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
@@ -238,18 +351,28 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .chat-msg { background: var(--bg-card); padding: 7px 10px; border-radius: 8px; font-size: 13px; line-height: 1.35; word-break: break-word; }
-    .chat-msg strong { color: var(--accent); font-size: 12px; display: block; margin-bottom: 2px; }
+    .chat-msg {
+      background: var(--bg-card);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.35;
+      word-break: break-word;
+      border: 1px solid rgba(192, 132, 252, 0.1);
+    }
+    .chat-msg strong { color: #d8b4fe; font-size: 12px; display: block; margin-bottom: 2px; }
 
     .emoji-bar { display: none; gap: 6px; padding: 6px; background: var(--bg-card); border-radius: 8px; margin-bottom: 6px; flex-wrap: wrap; }
     .emoji-bar span { cursor: pointer; font-size: 18px; padding: 2px 4px; border-radius: 4px; }
-    .emoji-bar span:hover { background: #333; }
+    .emoji-bar span:hover { background: rgba(168, 85, 247, 0.3); }
 
     .chat-input-row { display: flex; gap: 6px; }
     .chat-input-row input { flex: 1; min-width: 0; }
 
     /* ALT İMZA BAR */
     .footer-bar {
+      position: relative;
+      z-index: 1;
       height: 32px;
       padding: 0 18px;
       display: flex;
@@ -261,10 +384,11 @@
     .signature {
       background: var(--bg-panel);
       border: 1px solid var(--border);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.18);
       padding: 3px 10px;
       border-radius: 6px;
       font-weight: 600;
-      color: #d1d5db;
+      color: #f3e8ff;
     }
 
     @media (max-width: 960px) {
@@ -276,6 +400,12 @@
   </style>
 </head>
 <body>
+
+<div class="ambient-lights" aria-hidden="true">
+  <div class="light-orb orb-1"></div>
+  <div class="light-orb orb-2"></div>
+  <div class="light-orb orb-3"></div>
+</div>
 
 <div class="app-grid">
 
@@ -290,7 +420,7 @@
       <button id="ekleBtn" onclick="sirayaEkle()">+ Şarkı / Playlist Ekle</button>
     </div>
     <div class="queue-list" id="kuyrukListesi">
-      <div style="color:#666; font-size:12px; text-align:center; margin-top:20px;">Kuyruk şu an boş.</div>
+      <div style="color:#9a8bc0; font-size:12px; text-align:center; margin-top:20px;">Kuyruk şu an boş.</div>
     </div>
   </div>
 
@@ -313,7 +443,7 @@
         <div class="volume-slider-wrap">
           <input type="range" class="vertical-vol" id="sesCubugu" min="0" max="100" value="80" oninput="sesAyarla(this.value)">
         </div>
-        <span id="sesYuzde" style="font-size:10px; color:#aaa;">80%</span>
+        <span id="sesYuzde" style="font-size:10px; color:#bfb2dc;">80%</span>
       </div>
     </div>
 
@@ -345,13 +475,13 @@
     </div>
 
     <div class="room-code-display">
-      <span>Oda Kodu: <strong id="odaKoduYazi" style="color:var(--accent); font-size:14px;">----</strong></span>
-      <span id="kullaniciAdiGoster" style="cursor:pointer; text-decoration:underline; color:#aaa;" onclick="isimDegistir()">İsim Değiştir</span>
+      <span>Oda Kodu: <strong id="odaKoduYazi" style="color:#d8b4fe; font-size:14px;">----</strong></span>
+      <span id="kullaniciAdiGoster" style="cursor:pointer; text-decoration:underline; color:#bfb2dc;" onclick="isimDegistir()">İsim Değiştir</span>
     </div>
 
     <!-- Chat Mesaj Alanı -->
     <div class="chat-box" id="chatKutusu">
-      <div style="color:#666; font-size:12px; text-align:center;">Oda sohbetine hoş geldiniz!</div>
+      <div style="color:#9a8bc0; font-size:12px; text-align:center;">Oda sohbetine hoş geldiniz!</div>
     </div>
 
     <!-- Hızlı Emoji Seçici -->
@@ -732,7 +862,7 @@
     document.getElementById('siraSayisi').innerText = dizi.length;
 
     if (dizi.length === 0) {
-      liste.innerHTML = '<div style="color:#666; font-size:12px; text-align:center; margin-top:20px;">Kuyruk şu an boş.</div>';
+      liste.innerHTML = '<div style="color:#9a8bc0; font-size:12px; text-align:center; margin-top:20px;">Kuyruk şu an boş.</div>';
       return;
     }
     liste.innerHTML = dizi.map((item, idx) => `
